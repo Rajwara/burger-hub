@@ -75,13 +75,13 @@ export default function Story() {
           trigger: "#story",
           start: "top top",
           end: "+=700%",
-          scrub: 1,
+          scrub: 1.2,
           pin: true,
           anticipatePin: 1,
           onUpdate: (self) => {
             const p = self.progress;
             if (progress) progress.style.width = p * 100 + "%";
-            nav?.classList.toggle("dark", (p > 0.1 && p < 0.27) || (p > 0.46 && p < 0.82));
+            nav?.classList.toggle("dark", (p > 0.09 && p < 0.28) || (p > 0.45 && p < 0.8));
             finalUI.classList.toggle("on", p > 0.9);
           },
         },
@@ -94,7 +94,7 @@ export default function Story() {
         /* 02 grill scene */
         .to(".bg-grill", { opacity: 1, duration: 0.8 }, 0.9)
         .to("#embers", { opacity: 1, duration: 0.6 }, 1.1)
-        .to(".l-patty", { y: 0, opacity: 1, duration: 1, ease: "bounce.out" }, 1.4)
+        .to(".l-patty", { y: 0, opacity: 1, duration: 1, ease: "power3.out" }, 1.4)
         .to("#smoke", { opacity: 1, y: -60, scale: 1.4, duration: 1.2 }, 1.9)
         .to("#cap1", { opacity: 1, y: 0, duration: 0.4 }, 1.8)
         .to("#cap1", { opacity: 0, duration: 0.3 }, 3.0)
@@ -135,21 +135,22 @@ export default function Story() {
         .to(".l-sauce", { opacity: 0, duration: 0.4 }, 6.3)
         .to("#cap3", { opacity: 0, duration: 0.3 }, 6.3)
         /* 05 assemble the stack */
-        .to(".l-tomato", { y: 0, opacity: 1, duration: 0.7, ease: "bounce.out" }, 6.4)
-        .to(".l-lettuce", { y: 0, opacity: 1, duration: 0.7, ease: "bounce.out" }, 6.8)
-        .to(".l-buntop", { y: 0, rotate: 0, duration: 0.9, ease: "bounce.out" }, 7.2)
+        // smooth eases (no bounce): a bounce ease under scroll-scrub reads as stutter
+        .to(".l-tomato", { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" }, 6.4)
+        .to(".l-lettuce", { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" }, 6.9)
+        .to(".l-buntop", { y: 0, rotate: 0, duration: 1.2, ease: "power3.out" }, 7.3)
         .to("#cap4", { opacity: 1, duration: 0.4 }, 6.6)
-        .to("#cap4", { opacity: 0, duration: 0.3 }, 8.0)
+        .to("#cap4", { opacity: 0, duration: 0.3 }, 8.4)
         /* 06 final: cream, plate rises, ingredients fly out */
         .to(
           ".floater",
           { x: (i: number) => [-500, 500, -500, 500, -400, 400, -400][i], opacity: 0, duration: 0.9, ease: "power2.in" },
-          8.0
+          8.4
         )
-        .to(".bg-final", { opacity: 1, duration: 0.7 }, 8.1)
-        .to(".l-plate", { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" }, 8.3)
-        .to("#burger", { scale: 1.05, y: -10, duration: 0.9 }, 8.3)
-        .to("#finalUI", { opacity: 1, duration: 0.6 }, 8.8)
+        .to(".bg-final", { opacity: 1, duration: 0.7 }, 8.5)
+        .to(".l-plate", { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" }, 8.7)
+        .to("#burger", { scale: 1.05, y: -10, duration: 0.9 }, 8.7)
+        .to("#finalUI", { opacity: 1, duration: 0.6 }, 9.2)
         .to({}, { duration: 0.8 }); // hold on final frame
     },
     { scope: root }
