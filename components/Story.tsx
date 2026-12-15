@@ -4,31 +4,31 @@ import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import SmartImage from "./SmartImage";
+import LaterImage, { signalLoadRest } from "./LaterImage";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type Ember = { left: string; dx: string; dur: string; delay: string; size: string };
 
 const FLOATERS = [
-  { cls: "f1", ph: "onion", src: "/images/10-onion-ring.png" },
-  { cls: "f2", ph: "tomato", src: "/images/11-tomato-slice.png" },
-  { cls: "f3", ph: "tomato", src: "/images/11-tomato-slice.png" },
-  { cls: "f4", ph: "onion", src: "/images/10-onion-ring.png" },
-  { cls: "f5", ph: "basil", src: "/images/13-basil-leaf.png" },
-  { cls: "f6", ph: "mushroom", src: "/images/12-mushroom-slice.png" },
-  { cls: "f7", ph: "basil", src: "/images/13-basil-leaf.png" },
+  { cls: "f1", src: "/images/10-onion-ring.webp" },
+  { cls: "f2", src: "/images/11-tomato-slice.webp" },
+  { cls: "f3", src: "/images/11-tomato-slice.webp" },
+  { cls: "f4", src: "/images/10-onion-ring.webp" },
+  { cls: "f5", src: "/images/13-basil-leaf.webp" },
+  { cls: "f6", src: "/images/12-mushroom-slice.webp" },
+  { cls: "f7", src: "/images/13-basil-leaf.webp" },
 ];
 
 const LAYERS = [
-  { cls: "l-plate", ph: "plate", src: "/images/09-black-plate.png" },
-  { cls: "l-bunb", ph: "bunb", src: "/images/01-bun-bottom.png" },
-  { cls: "l-patty", ph: "patty", src: "/images/02-grilled-patty.png" },
-  { cls: "l-cheese", ph: "cheese", src: "/images/03-cheese-slice.png" },
-  { cls: "l-sauce", ph: "sauce", src: "/images/04-sauce-drip.png" },
-  { cls: "l-tomato", ph: "tomatos", src: "/images/06-tomato-layer.png" },
-  { cls: "l-lettuce", ph: "lettuce", src: "/images/05-lettuce-layer.png" },
-  { cls: "l-buntop", ph: "buntop", src: "/images/07-bun-top-sesame.png" },
+  { cls: "l-plate", src: "/images/09-black-plate.webp" },
+  { cls: "l-bunb", src: "/images/01-bun-bottom.webp" },
+  { cls: "l-patty", src: "/images/02-grilled-patty.webp" },
+  { cls: "l-cheese", src: "/images/03-cheese-slice.webp" },
+  { cls: "l-sauce", src: "/images/04-sauce-drip.webp" },
+  { cls: "l-tomato", src: "/images/06-tomato-layer.webp" },
+  { cls: "l-lettuce", src: "/images/05-lettuce-layer.webp" },
+  { cls: "l-buntop", src: "/images/07-bun-top-sesame.webp" },
 ];
 
 export default function Story() {
@@ -49,6 +49,38 @@ export default function Story() {
         };
       })
     );
+  }, []);
+
+  // Load the opening bun first; every other image waits until both halves have
+  // loaded, or the visitor scrolls, or 4 s pass, whichever happens first.
+  useEffect(() => {
+    let fired = false;
+    const go = () => {
+      if (!fired) {
+        fired = true;
+        signalLoadRest();
+      }
+    };
+    const pending = Array.from(
+      root.current!.querySelectorAll<HTMLImageElement>(".l-bunb img, .l-buntop img")
+    ).filter((img) => !img.complete);
+    if (pending.length === 0) return go();
+    let left = pending.length;
+    const done = () => --left === 0 && go();
+    pending.forEach((img) => {
+      img.addEventListener("load", done, { once: true });
+      img.addEventListener("error", done, { once: true });
+    });
+    window.addEventListener("scroll", go, { once: true, passive: true });
+    const timer = setTimeout(go, 4000);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", go);
+      pending.forEach((img) => {
+        img.removeEventListener("load", done);
+        img.removeEventListener("error", done);
+      });
+    };
   }, []);
 
   useGSAP(
@@ -164,9 +196,7 @@ export default function Story() {
     <div ref={root}>
       <div className="story" id="story">
         <div className="bg bg-grill">
-          <div className="grate" />
-          <div className="glow" />
-          <SmartImage src="/images/14-grill-background.jpg" />
+          <LaterImage className="real" src="/images/14-grill-background.webp" />
         </div>
         <div className="bg bg-yellow" />
         <div className="bg bg-rust" />
@@ -211,7 +241,9 @@ export default function Story() {
         {/* floating ingredients */}
         <div className="floaters">
           {FLOATERS.map((f) => (
-            <SmartImage key={f.cls} className={`floater ${f.cls}`} ph={f.ph} src={f.src} />
+            <div key={f.cls} className={`floater ${f.cls}`}>
+              <LaterImage className="real" src={f.src} />
+            </div>
           ))}
         </div>
 
@@ -219,7 +251,14 @@ export default function Story() {
         <div className="stage" id="stage">
           <div className="burger" id="burger">
             {LAYERS.map((l) => (
-              <SmartImage key={l.cls} className={`layer ${l.cls}`} ph={l.ph} src={l.src} />
+              <div key={l.cls} className={`layer ${l.cls}`}>
+                {/* the opening bun is the first thing on screen: in the HTML, fetched first */}
+                {l.cls === "l-bunb" || l.cls === "l-buntop" ? (
+                  <img className="real" src={l.src} alt="" decoding="async" fetchPriority="high" />
+                ) : (
+                  <LaterImage className="real" src={l.src} />
+                )}
+              </div>
             ))}
           </div>
         </div>

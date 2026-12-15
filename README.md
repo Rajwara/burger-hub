@@ -13,8 +13,7 @@ Open http://localhost:3000.
 
 ## Images
 
-Put the artwork in `public/images/` — see `public/images/README.md` for the filenames.
-Missing images fall back to drawn SVG placeholders.
+The artwork lives in `public/images/` as WebP — see `public/images/README.md` for the filenames.
 
 ## Deploy to Vercel
 

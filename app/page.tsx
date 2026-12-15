@@ -1,12 +1,12 @@
 import Nav from "@/components/Nav";
 import Story from "@/components/Story";
 import Reveal from "@/components/Reveal";
-import SmartImage from "@/components/SmartImage";
+import LaterImage from "@/components/LaterImage";
 
 const MENU = [
-  { name: "The Classic Ember", desc: "Beef · cheddar · tomato", price: "$12.90", src: "/images/08-burger-full.png" },
-  { name: "Double Smash", desc: "Two patties · onion", price: "$15.50", src: "/images/15-burger-double.png" },
-  { name: "Forest Melt", desc: "Mushroom · swiss", price: "$14.20", src: "/images/16-burger-mushroom.png" },
+  { name: "The Classic Ember", desc: "Beef · cheddar · tomato", price: "$12.90", src: "/images/08-burger-full.webp" },
+  { name: "Double Smash", desc: "Two patties · onion", price: "$15.50", src: "/images/15-burger-double.webp" },
+  { name: "Forest Melt", desc: "Mushroom · swiss", price: "$14.20", src: "/images/16-burger-mushroom.webp" },
 ];
 
 export default function Home() {
@@ -29,7 +29,9 @@ export default function Home() {
         <div className="grid">
           {MENU.map((item) => (
             <div className="card reveal" key={item.name}>
-              <SmartImage className="thumb" ph="full" src={item.src} />
+              <div className="thumb">
+                <LaterImage src={item.src} alt={item.name} loading="lazy" />
+              </div>
               <h4>{item.name}</h4>
               <div className="row">
                 <span>{item.desc}</span>
@@ -51,7 +53,9 @@ export default function Home() {
           </p>
           <a className="btn" href="#contact">Find a location</a>
         </div>
-        <SmartImage className="ph-img reveal" ph="kitchen" src="/images/17-kitchen-lifestyle.jpg" />
+        <div className="ph-img reveal">
+          <LaterImage src="/images/17-kitchen-lifestyle.webp" alt="Chef grilling burgers over open flame" loading="lazy" />
+        </div>
       </section>
 
       <footer id="contact">
