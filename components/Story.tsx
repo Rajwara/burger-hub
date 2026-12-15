@@ -139,6 +139,9 @@ export default function Story() {
         .to(".l-tomato", { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" }, 6.4)
         .to(".l-lettuce", { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" }, 6.9)
         .to(".l-buntop", { y: 0, rotate: 0, duration: 1.2, ease: "power3.out" }, 7.3)
+        // gentle squash as the top bun lands, then settle back (origin = bottom of the stack)
+        .to("#burger", { scaleX: 1.03, scaleY: 0.95, duration: 0.25, ease: "power2.out" }, 8.1)
+        .to("#burger", { scaleX: 1, scaleY: 1, duration: 0.45, ease: "power2.inOut" }, 8.35)
         .to("#cap4", { opacity: 1, duration: 0.4 }, 6.6)
         .to("#cap4", { opacity: 0, duration: 0.3 }, 8.4)
         /* 06 final: cream, plate rises, ingredients fly out */
